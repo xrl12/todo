@@ -10,7 +10,7 @@
 |----------|------|
 | 前端     | Vue 3、TypeScript、Pinia、Vue Router、Vite |
 | 桌面     | Electron |
-| 快捷键   | hotkeys-js |
+| 快捷键   | Electron globalShortcut（主进程注册） |
 | 打包     | electron-builder |
 
 ---
@@ -24,7 +24,7 @@
 - **关闭**：关闭按钮隐藏到托盘，托盘可再次打开或退出
 - **透明度**：右键菜单调节窗口透明度
 - **数据路径**：右键可复制数据保存路径
-- **快捷键**：`Ctrl+Shift+I` 打开/关闭开发者工具（通过 hotkeys-js 配置）
+- **快捷键**：开发者工具、置顶、新增待办（主进程注册，可在 `.todo/config.json` 中修改）
 
 ---
 
@@ -114,13 +114,29 @@ todo/
 
 ---
 
-## 快捷键（hotkeys-js）
+## 快捷键
 
-在 `src/composables/useHotkeys.ts` 中配置，当前仅有：
+由 Electron 主进程 `globalShortcut` 注册，默认如下（可在 `用户主目录/.todo/config.json` 的 `shortcuts` 中修改）：
 
-- **Ctrl+Shift+I**：打开/关闭开发者工具（仅 Electron 环境生效）
+| 快捷键 | 功能 |
+|--------|------|
+| **Ctrl+Shift+I** | 打开 / 关闭开发者工具 |
+| **Ctrl+D** | 切换窗口置顶 / 取消置顶 |
+| **Ctrl+Shift+D** | 打开「新增待办」弹窗 |
 
-新增快捷键可在该文件中按 hotkeys-js 用法添加。
+配置示例（`.todo/config.json`）：
+
+```json
+{
+  "shortcuts": {
+    "devTools": "ctrl+shift+i",
+    "pinWindow": "ctrl+d",
+    "addTodo": "ctrl+shift+d"
+  }
+}
+```
+
+修改后需重启应用生效。若与其他软件冲突，可改为其他组合（如 `ctrl+shift+n`）。
 
 ---
 
