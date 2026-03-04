@@ -1,9 +1,12 @@
 // 预加载脚本（JS 版本）：在安全的前提下，将主进程提供的 todo API 暴露给渲染进程
 const { contextBridge, ipcRenderer } = require('electron')
 
-// 主进程通过 webContents.send('app:pin-changed') 通知置顶状态变化，在此转发为自定义事件供页面同步按钮
+// 主进程通过 webContents.send 通知渲染层，在此转发为自定义事件
 ipcRenderer.on('app:pin-changed', () => {
   window.dispatchEvent(new CustomEvent('app:pin-changed'))
+})
+ipcRenderer.on('app:add-todo', () => {
+  window.dispatchEvent(new CustomEvent('app:add-todo'))
 })
 
 // 向 window 对象暴露一个 todoApi，供前端 Vue 应用调用

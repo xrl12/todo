@@ -7,6 +7,7 @@ const DEFAULT_CONFIG = {
   shortcuts: {
     devTools: 'ctrl+shift+i',
     pinWindow: 'ctrl+d',
+    addTodo: 'ctrl+shift+d',
   },
 }
 

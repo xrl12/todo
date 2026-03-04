@@ -25,6 +25,7 @@ async function registerShortcuts() {
   const shortcuts = config.shortcuts || {}
   const devToolsAccel = toAccelerator(shortcuts.devTools || 'ctrl+shift+i')
   const pinAccel = toAccelerator(shortcuts.pinWindow || 'ctrl+d')
+  const addTodoAccel = toAccelerator(shortcuts.addTodo || 'ctrl+shift+d')
 
   if (devToolsAccel) {
     globalShortcut.register(devToolsAccel, () => {
@@ -42,6 +43,12 @@ async function registerShortcuts() {
       const next = !mainWindow.isAlwaysOnTop()
       mainWindow.setAlwaysOnTop(next)
       mainWindow.webContents.send('app:pin-changed')
+    })
+  }
+  if (addTodoAccel) {
+    globalShortcut.register(addTodoAccel, () => {
+      if (!mainWindow || mainWindow.isDestroyed()) return
+      mainWindow.webContents.send('app:add-todo')
     })
   }
 }
@@ -196,7 +203,7 @@ function setupIpcHandlers() {
     }
   })
 
-  // 切换开发者工具（由渲染进程通过 hotkeys-js 触发）
+  // 切换开发者工具（主进程快捷键或渲染层按钮可触发）
   ipcMain.handle('window:toggleDevTools', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return
     if (mainWindow.webContents.isDevToolsOpened()) {

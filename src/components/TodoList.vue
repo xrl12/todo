@@ -35,10 +35,12 @@ onMounted(async () => {
   store.loadTodos()
   await refreshIsOnTop()
   window.addEventListener('app:pin-changed', refreshIsOnTop)
+  window.addEventListener('app:add-todo', openCreate)
 })
 
 onUnmounted(() => {
   window.removeEventListener('app:pin-changed', refreshIsOnTop)
+  window.removeEventListener('app:add-todo', openCreate)
 })
 
 function openCreate() {
