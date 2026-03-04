@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "element-plus-vue3": {
+      "source": "teachingai/full-stack-skills",
+      "sourceType": "github",
+      "computedHash": "c94e6148d927518eac977f84c5221883616c41eda1b0a5ce3a974ed1175e9f90"
+    },
+    "vue3": {
+      "source": "teachingai/full-stack-skills",
+      "sourceType": "github",
+      "computedHash": "0bd7ac4f385e6e3e5a61f7323f9163b3771fff00c57a44a76a7e6e95586c4c47"
+    }
+  }
+}

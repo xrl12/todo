@@ -1,0 +1,79 @@
+{
+  "name": "todo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "dev:electron": "run-p dev electron",
+    "electron": "electron .",
+    "build": "run-p type-check \"build-only {@}\" --",
+    "build:app": "vite build",
+    "build:win": "npm run build:app && electron-builder --win nsis",
+    "preview": "vite preview",
+    "build-only": "vite build",
+    "type-check": "vue-tsc --build",
+    "format": "prettier --write --experimental-cli src/"
+  },
+  "dependencies": {
+    "hotkeys-js": "^3.13.7",
+    "pinia": "^3.0.4",
+    "vue": "beta",
+    "vue-router": "^5.0.3"
+  },
+  "devDependencies": {
+    "electron": "^34.1.1",
+    "electron-builder": "^26.8.1",
+    "@tsconfig/node24": "^24.0.4",
+    "@types/node": "^24.11.0",
+    "@vitejs/plugin-vue": "^6.0.4",
+    "@vue/tsconfig": "^0.8.1",
+    "npm-run-all2": "^8.0.4",
+    "prettier": "3.8.1",
+    "typescript": "~5.9.3",
+    "vite": "beta",
+    "vite-plugin-singlefile": "^0.14.0",
+    "vite-plugin-vue-devtools": "^8.0.6",
+    "vue-tsc": "^3.2.5"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "overrides": {
+    "vue": "beta",
+    "@vue/compiler-core": "beta",
+    "@vue/compiler-dom": "beta",
+    "@vue/compiler-sfc": "beta",
+    "@vue/compiler-ssr": "beta",
+    "@vue/compiler-vapor": "beta",
+    "@vue/reactivity": "beta",
+    "@vue/runtime-core": "beta",
+    "@vue/runtime-dom": "beta",
+    "@vue/runtime-vapor": "beta",
+    "@vue/server-renderer": "beta",
+    "@vue/shared": "beta",
+    "@vue/compat": "beta"
+  },
+  "build": {
+    "appId": "com.example.todo-note",
+    "productName": "TodoNote",
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "electron/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "directories": {
+      "buildResources": "build"
+    }
+  }
+}
