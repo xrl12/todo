@@ -1,10 +1,7 @@
 <script setup lang="ts">
 // 应用根组件：使用路由渲染不同页面（主待办页 / 桌面便签视图）
+// 快捷键在 Electron 主进程注册（.todo/config.json），不在此处
 import { RouterView } from 'vue-router'
-import { useHotkeys } from './composables/useHotkeys'
-
-// 使用 hotkeys-js 配置全局快捷键（如 Ctrl+Shift+I 打开控制台）
-useHotkeys()
 </script>
 
 <template>

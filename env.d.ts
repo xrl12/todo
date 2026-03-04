@@ -6,6 +6,8 @@ declare global {
     todoApi?: {
       list: () => Promise<unknown[]>
       saveAll: (todos: unknown[]) => Promise<void>
+      getDataPath: () => Promise<string>
+      getConfig: () => Promise<{ shortcuts?: { devTools?: string; pinWindow?: string } }>
     }
     windowControls?: {
       toggleAlwaysOnTop: () => Promise<boolean>

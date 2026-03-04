@@ -1,6 +1,6 @@
 <!-- 整体 Todo 列表容器组件：主窗口也改成桌面便签风格的 UI -->
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useTodoStore } from '../stores/todoStore'
 import TodoItem from './TodoItem.vue'
 import TodoEditor from './TodoEditor.vue'
@@ -24,13 +24,21 @@ const filteredTodos = computed(() => {
   return store.todos
 })
 
-onMounted(async () => {
-  store.loadTodos()
-  // 尝试从预加载脚本中获取当前窗口是否置顶
+async function refreshIsOnTop() {
   const w = window as any
   if (w.windowControls?.getAlwaysOnTop) {
     isOnTop.value = await w.windowControls.getAlwaysOnTop()
   }
+}
+
+onMounted(async () => {
+  store.loadTodos()
+  await refreshIsOnTop()
+  window.addEventListener('app:pin-changed', refreshIsOnTop)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('app:pin-changed', refreshIsOnTop)
 })
 
 function openCreate() {

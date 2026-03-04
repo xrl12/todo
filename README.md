@@ -124,7 +124,3 @@ todo/
 
 ---
 
-## 说明
-
-- 本项目为**私有**（`"private": true`），无后端，数据仅存于本机 JSON 文件。
-- 直接双击 `dist/index.html` 在浏览器中打开时，因使用 vite-plugin-singlefile 内联资源，可正常显示；完整功能（读写数据）需在 Electron 中运行。

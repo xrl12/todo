@@ -1,10 +1,50 @@
 // Electron 主进程入口（JS 版本）：负责创建窗口、托盘，并处理应用生命周期和 IPC
-const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, clipboard, dialog } = require('electron')
+const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, clipboard, dialog, globalShortcut } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 
 // 引入本地 todo 数据存储模块（JS 版本）
 const { readTodosFromFile, writeTodosToFile, getTodoFilePath } = require('./todoStore.cjs')
+const { getConfig } = require('./configStore.cjs')
+
+// 将 config 中的快捷键字符串（如 ctrl+shift+i）转为 Electron accelerator（如 CommandOrControl+Shift+I）
+function toAccelerator(shortcut) {
+  if (!shortcut || typeof shortcut !== 'string') return ''
+  const parts = shortcut.trim().toLowerCase().split('+').filter(Boolean)
+  if (parts.length === 0) return ''
+  const modMap = { ctrl: 'CommandOrControl', control: 'CommandOrControl', shift: 'Shift', alt: 'Alt', meta: 'Meta' }
+  const keys = parts.map((p) => (modMap[p] || p.toUpperCase()))
+  const key = keys.pop()
+  if (keys.includes(key)) return '' // 最后一个必须是字母/数字键
+  return [...keys, key].join('+')
+}
+
+// 根据 config 注册全局快捷键（主进程）
+async function registerShortcuts() {
+  const config = await getConfig()
+  const shortcuts = config.shortcuts || {}
+  const devToolsAccel = toAccelerator(shortcuts.devTools || 'ctrl+shift+i')
+  const pinAccel = toAccelerator(shortcuts.pinWindow || 'ctrl+d')
+
+  if (devToolsAccel) {
+    globalShortcut.register(devToolsAccel, () => {
+      if (!mainWindow || mainWindow.isDestroyed()) return
+      if (mainWindow.webContents.isDevToolsOpened()) {
+        mainWindow.webContents.closeDevTools()
+      } else {
+        mainWindow.webContents.openDevTools({ mode: 'detach', activate: true })
+      }
+    })
+  }
+  if (pinAccel) {
+    globalShortcut.register(pinAccel, () => {
+      if (!mainWindow || mainWindow.isDestroyed()) return
+      const next = !mainWindow.isAlwaysOnTop()
+      mainWindow.setAlwaysOnTop(next)
+      mainWindow.webContents.send('app:pin-changed')
+    })
+  }
+}
 
 // 全局窗口和托盘引用，避免被 GC 回收
 let mainWindow = null
@@ -131,6 +171,9 @@ function setupIpcHandlers() {
   // 返回当前数据文件的保存路径（供前端显示或复制）
   ipcMain.handle('todo:getDataPath', () => getTodoFilePath())
 
+  // 返回 .todo/config.json 配置（含快捷键），无则返回默认并写入
+  ipcMain.handle('todo:getConfig', async () => getConfig())
+
   // 切换窗口置顶状态
   ipcMain.handle('window:toggleAlwaysOnTop', async () => {
     if (!mainWindow) return false
@@ -193,12 +236,13 @@ function setupIpcHandlers() {
 }
 
 // 当 Electron 初始化完成后创建窗口与托盘
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   // 移除默认菜单栏，只保留便签窗口
   Menu.setApplicationMenu(null)
   createMainWindow()
   // createTray()
   setupIpcHandlers()
+  await registerShortcuts()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -215,5 +259,9 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
   }
+})
+
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll()
 })
 
