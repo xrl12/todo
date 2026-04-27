@@ -35,7 +35,7 @@ contextBridge.exposeInMainWorld('windowControls', {
   getAlwaysOnTop: async () => {
     return ipcRenderer.invoke('window:getAlwaysOnTop')
   },
-  // 关闭窗口（隐藏到托盘）
+  // 关闭窗口：直接退出整个应用
   closeWindow: () => ipcRenderer.invoke('window:close'),
   // 切换开发者工具
   toggleDevTools: () => ipcRenderer.invoke('window:toggleDevTools'),
