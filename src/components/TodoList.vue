@@ -73,6 +73,13 @@ async function handleToggle(id: string) {
   await store.toggleTodoCompleted(id)
 }
 
+// 行内编辑只改标题：保留原 description，避免被 store 当成清空
+async function handleUpdateTitle(id: string, title: string) {
+  const target = store.todos.find((t) => t.id === id)
+  if (!target) return
+  await store.updateTodo(id, { title, description: target.description })
+}
+
 async function handleDelete(id: string) {
   if (!window.confirm('确定要删除这条待办吗？')) return
   await store.deleteTodo(id)
@@ -154,6 +161,7 @@ function closeWindow() {
               @toggle="handleToggle"
               @edit="openEdit"
               @delete="handleDelete"
+              @update-title="handleUpdateTitle"
             />
           </div>
         </main>

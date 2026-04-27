@@ -56,8 +56,6 @@ async function registerShortcuts() {
 // 全局窗口和托盘引用，避免被 GC 回收
 let mainWindow = null
 let tray = null
-// 标记当前是否是“真正退出应用”，而不是只是隐藏到托盘
-let isQuitting = false
 
 // 创建主窗口的函数
 function createMainWindow() {
@@ -101,14 +99,6 @@ function createMainWindow() {
     if (!mainWindow) return
     mainWindow.show()
   })
-
-  // 拦截关闭事件，默认改为隐藏窗口，最小化到托盘
-  mainWindow.on('close', (event) => {
-    if (!isQuitting) {
-      event.preventDefault()
-      mainWindow && mainWindow.hide()
-    }
-  })
 }
 
 // 创建系统托盘图标和菜单
@@ -138,8 +128,6 @@ function createTray() {
     {
       label: '退出',
       click: () => {
-        // 设置标记为正在退出，允许窗口真正关闭并退出应用
-        isQuitting = true
         app.quit()
       },
     },
@@ -196,11 +184,9 @@ function setupIpcHandlers() {
     return mainWindow.isAlwaysOnTop()
   })
 
-  // 关闭窗口（隐藏到托盘）
+  // 关闭窗口：直接退出整个应用
   ipcMain.handle('window:close', () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.hide()
-    }
+    app.quit()
   })
 
   // 切换开发者工具（主进程快捷键或渲染层按钮可触发）
@@ -242,33 +228,48 @@ function setupIpcHandlers() {
   }
 }
 
-// 当 Electron 初始化完成后创建窗口与托盘
-app.whenReady().then(async () => {
-  // 移除默认菜单栏，只保留便签窗口
-  Menu.setApplicationMenu(null)
-  createMainWindow()
-  // createTray()
-  setupIpcHandlers()
-  await registerShortcuts()
+// 单实例锁：保证同一时刻只允许一个 app 实例运行
+// 第二个实例启动时，触发主实例的 second-instance 事件并立即退出新进程
+const gotSingleInstanceLock = app.requestSingleInstanceLock()
+if (!gotSingleInstanceLock) {
+  app.quit()
+} else {
+  // 主实例：监听二次启动，把已存在的窗口恢复并聚焦
+  app.on('second-instance', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return
+    if (mainWindow.isMinimized()) mainWindow.restore()
+    if (!mainWindow.isVisible()) mainWindow.show()
+    mainWindow.focus()
+  })
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createMainWindow()
-    } else if (mainWindow) {
-      mainWindow.show()
-      mainWindow.focus()
+  // 当 Electron 初始化完成后创建窗口与托盘
+  app.whenReady().then(async () => {
+    // 移除默认菜单栏，只保留便签窗口
+    Menu.setApplicationMenu(null)
+    createMainWindow()
+    // createTray()
+    setupIpcHandlers()
+    await registerShortcuts()
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        createMainWindow()
+      } else if (mainWindow) {
+        mainWindow.show()
+        mainWindow.focus()
+      }
+    })
+  })
+
+  // 所有窗口关闭时，只在非 macOS 平台退出应用
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') {
+      app.quit()
     }
   })
-})
 
-// 所有窗口关闭时，只在非 macOS 平台退出应用
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit()
-  }
-})
-
-app.on('will-quit', () => {
-  globalShortcut.unregisterAll()
-})
+  app.on('will-quit', () => {
+    globalShortcut.unregisterAll()
+  })
+}
 
